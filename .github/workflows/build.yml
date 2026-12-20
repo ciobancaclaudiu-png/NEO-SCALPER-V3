@@ -1,0 +1,24 @@
+name: Build NEO SCALPER V3
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '6.0.x'
+      - run: dotnet build NEO_SCALPER_V3.csproj -c Release
+      - run: |
+          mkdir -p output
+          f=$(find . -type f -name '*.algo' -print -quit)
+          test -n "$f"
+          cp "$f" output/NEO_SCALPER_V3.algo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEO_SCALPER_V3
+          path: output/NEO_SCALPER_V3.algo
+          if-no-files-found: error
